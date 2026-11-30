@@ -136,6 +136,8 @@ export const REPLAY_OVERLAP_MS = 5_000;
 // The server's largest replay lookback: an unsigned 32-bit millisecond count.
 export const REPLAY_LOOKBACK_CAP_MS = 4_294_967_295;
 
+export const MAXIMUM_CHANNEL_REFERENCE_LENGTH = 128;
+
 export const CLOSE_BUDGET_MS = 5_000;
 
 export const DEDUP_WINDOW_SIZE = 1024;

@@ -85,7 +85,7 @@ Your endpoint treats every field as untrusted: it authorizes the channel and dec
 
 ## Channels and connection
 
-`client.channel(reference)` returns a new, unconnected handle; a reference is 1–255 ASCII letters, digits, `-` or `_`. Creating clients, channels and segments does no network work.
+`client.channel(reference)` returns a new, unconnected handle; a reference is 1–128 ASCII letters, digits, `-` or `_`. Creating clients, channels and segments does no network work.
 
 | State          | Meaning                                                               |
 | -------------- | --------------------------------------------------------------------- |
@@ -339,7 +339,7 @@ The recovery event follows the `connected` state change; it does not mean replay
 | Replay lookback   | Outage plus 5 s, at most 4,294,967,295 ms                                                                                                                                                  |
 | Dedup window      | `deduplicationWindowSize` message ids per channel, 1024 by default                                                                                                                         |
 | Close             | 5 s graceful budget                                                                                                                                                                        |
-| Channel reference | 1–255 ASCII letters, digits, `-` or `_`                                                                                                                                                    |
+| Channel reference | 1–128 ASCII letters, digits, `-` or `_`                                                                                                                                                    |
 
 Received messages are never size-checked: the platform has already buffered them by the time they arrive. A publish over your plan's cap still counts toward your usage.
 
