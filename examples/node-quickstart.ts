@@ -22,7 +22,7 @@ function signCredentials(): Credentials {
       allow_echo: true, // let this single connection see its own publishes
     }),
   ).toString("base64");
-  const digestHex = createHmac("sha512", process.env.CELERIS_SIGNING_SECRET!)
+  const digestHex = createHmac("sha256", process.env.CELERIS_SIGNING_SECRET!)
     .update(payload, "ascii")
     .digest("hex");
   const signature = Buffer.from(
