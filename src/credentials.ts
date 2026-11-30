@@ -45,6 +45,14 @@ const recoverySchema = z.discriminatedUnion("reason", [
   }),
 ]);
 
+export const appIdSchema = z
+  .string()
+  .min(1, "Must not be empty")
+  .refine(
+    (value) => !/[^a-zA-Z0-9_]/.test(value),
+    "Must contain only ASCII letters, digits or underscores (_)",
+  );
+
 export const channelReferenceSchema = z
   .string()
   .min(1, "Must not be empty")
@@ -59,6 +67,7 @@ export const channelReferenceSchema = z
 
 export const connectionConfigurationSchema = z.object({
   baseUrl: z.string().min(1, "Must not be empty"),
+  appId: appIdSchema,
   channelReference: channelReferenceSchema,
   allowInsecureLoopback: z.boolean().default(false),
   recovery: recoverySchema.default({ reason: "initial" }),

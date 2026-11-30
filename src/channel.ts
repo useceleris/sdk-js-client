@@ -101,6 +101,7 @@ export interface ChannelEventHandler {
 
 export type ChannelInternals = {
   readonly baseUrl: string;
+  readonly appId: string;
   readonly channelReference: string;
   readonly allowInsecureLoopback: boolean;
   readonly connectTimeoutMs: number;
@@ -421,6 +422,7 @@ export class Channel {
       const handle = await openConnection(
         {
           baseUrl: this.internals.baseUrl,
+          appId: this.internals.appId,
           channelReference: this.internals.channelReference,
           allowInsecureLoopback: this.internals.allowInsecureLoopback,
           recovery,

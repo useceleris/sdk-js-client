@@ -34,6 +34,7 @@ function signCredentials(): Credentials {
 
 const client = createClient({
   baseUrl: process.env.CELERIS_WS_URL!,
+  appId: process.env.CELERIS_APP_ID!,
   allowInsecureLoopback: true, // local ws:// stack; production uses wss://
   credentialProvider: async () => signCredentials(), // fresh per attempt
 });

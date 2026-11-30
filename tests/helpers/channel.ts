@@ -9,6 +9,8 @@ export const testCredentials = {
   signature: "signature-1",
 };
 
+export const testAppId = "app_0123456789abcdef0123456789abcdef";
+
 export type TestClocks = {
   monotonic: number;
   wall: number;
@@ -27,6 +29,7 @@ export function createTestChannel(overrides: Partial<ChannelInternals> = {}) {
   );
   const channel = new Channel({
     baseUrl: "wss://example.test/",
+    appId: testAppId,
     channelReference: "room-1",
     allowInsecureLoopback: false,
     connectTimeoutMs: 15_000,
@@ -54,6 +57,7 @@ export function createClientChannel(options: Partial<ClientOptions> = {}) {
   );
   const channel = createClient({
     baseUrl: "wss://example.test/",
+    appId: testAppId,
     credentialProvider,
     ...options,
   }).channel("room-1");

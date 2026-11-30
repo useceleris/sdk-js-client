@@ -49,7 +49,7 @@ beforeAll(async () => {
       const url = new URL(request.url!, "http://localhost");
 
       if (
-        url.pathname !== "/channel/room-1" ||
+        url.pathname !== "/channel/app_1.room-1" ||
         url.searchParams.get("payload") !== "a+/=&%識" ||
         url.searchParams.get("signature") !== "signature+/="
       ) {

@@ -4,6 +4,7 @@ import { ConfigurationError } from "../../src/errors";
 import {
   createTestChannel,
   flushMicrotasks,
+  testAppId,
   testCredentials,
 } from "../helpers/channel";
 import { sockets, useTestWebSockets } from "../helpers/websocket";
@@ -209,6 +210,7 @@ describe("channel lifecycle", () => {
 
   it("creates a fresh channel per call and validates references eagerly", () => {
     const client = createClient({
+      appId: testAppId,
       baseUrl: "wss://example.test",
       credentialProvider: async () => testCredentials,
     });
@@ -221,6 +223,7 @@ describe("channel lifecycle", () => {
   it("connects to the built-in endpoint when no baseUrl is given", async () => {
     // ENDPOINT-01: consumers do not configure where Celeris lives.
     const channel = createClient({
+      appId: testAppId,
       credentialProvider: async () => testCredentials,
     }).channel("room-1");
     const pending = channel.connect();
@@ -228,7 +231,7 @@ describe("channel lifecycle", () => {
     await flushMicrotasks();
     expect(sockets).toHaveLength(1);
     expect(sockets[0]!.url).toMatch(
-      /^wss:\/\/realtime\.useceleris\.com\/channel\/room-1\?/,
+      /^wss:\/\/realtime\.useceleris\.com\/channel\/app_0123456789abcdef0123456789abcdef\.room-1\?/,
     );
 
     sockets[0]!.open();

@@ -11,6 +11,7 @@ import {
   type DroppingProxy,
 } from "./helpers/dropping-proxy";
 import {
+  appId,
   clientId,
   connectedChannel,
   nextMessage,
@@ -82,6 +83,7 @@ async function setUp(label: string, replayOnReconnect = true) {
   const requests: CredentialRequest[] = [];
   const client = createClient({
     baseUrl: activeProxy.url,
+    appId: appId(),
     allowInsecureLoopback: true,
     credentialProvider: async (request) => {
       requests.push(request);

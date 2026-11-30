@@ -11,6 +11,7 @@ import { sockets, useTestWebSockets } from "../helpers/websocket";
 const credentials = { payload: "a+/=&%識", signature: "sig+/=" };
 const configuration = {
   baseUrl: "wss://example.test/prefix/",
+  appId: "app_1",
   channelReference: "room-1",
 };
 
@@ -49,7 +50,7 @@ describe("connection attempt", () => {
     });
 
     const url = new URL(sockets[0]!.url);
-    expect(url.pathname).toBe("/prefix/channel/room-1");
+    expect(url.pathname).toBe("/prefix/channel/app_1.room-1");
     expect(url.searchParams.get("payload")).toBe(credentials.payload);
     expect(url.searchParams.get("signature")).toBe(credentials.signature);
 

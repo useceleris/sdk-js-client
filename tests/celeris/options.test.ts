@@ -10,6 +10,7 @@ import {
   type DroppingProxy,
 } from "./helpers/dropping-proxy";
 import {
+  appId,
   clientId,
   connectedChannel,
   nextMessage,
@@ -40,6 +41,7 @@ async function openWith(
 ): Promise<Channel> {
   const channel = createClient({
     baseUrl: websocketUrl(),
+    appId: appId(),
     allowInsecureLoopback: true,
     credentialProvider: async () =>
       signCredentials(clientId(), signingSecret(), payload),
@@ -105,6 +107,7 @@ describe("celeris client options at non-default values", () => {
     proxy = activeProxy;
     const channel = createClient({
       baseUrl: activeProxy.url,
+      appId: appId(),
       allowInsecureLoopback: true,
       publishQueueSize: 1,
       credentialProvider: async () =>

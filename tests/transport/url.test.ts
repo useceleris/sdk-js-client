@@ -34,6 +34,7 @@ it.each(["", "x:y", "a\n", "é", "x".repeat(129)])(
     expect(
       connectionConfigurationSchema.safeParse({
         baseUrl: "wss://example.test",
+        appId: "app_1",
         channelReference,
       }).success,
     ).toBe(false);
@@ -44,6 +45,7 @@ it.each(["a", "x".repeat(128)])("accepts channel %#", (channelReference) => {
   expect(
     connectionConfigurationSchema.safeParse({
       baseUrl: "wss://example.test",
+      appId: "app_1",
       channelReference,
     }).success,
   ).toBe(true);
@@ -56,13 +58,13 @@ it.each([
 ])("preserves path and opaque query values %s", (base) => {
   const original = validateBaseUrl(base, false);
   const result = new URL(
-    createCredentialUrl(original, "a".repeat(128), {
+    createCredentialUrl(original, "app_1", "a".repeat(128), {
       payload: "+/%=&識",
       signature: "%2B",
     }),
   );
   expect(result.pathname).toBe(
-    `${original.pathname.replace(/\/+$/, "")}/channel/${"a".repeat(128)}`,
+    `${original.pathname.replace(/\/+$/, "")}/channel/app_1.${"a".repeat(128)}`,
   );
   expect(result.searchParams.get("payload")).toBe("+/%=&識");
   expect(result.searchParams.get("signature")).toBe("%2B");

@@ -188,7 +188,7 @@ export async function openConnection(
       fail(
         new ConnectionError(
           "Transport",
-          "WebSocket handshake failed: the server refused the connection or could not be reached. Check the base URL, the credentials and the channel reference.",
+          "WebSocket handshake failed: the server refused the connection or could not be reached. Check the base URL, the app id, the credentials and the channel reference.",
         ),
       );
 
@@ -270,6 +270,7 @@ async function requestCredentialsAndOpenSocket(
     const socket = new WebSocket(
       createCredentialUrl(
         baseUrl,
+        parsedConfiguration.appId,
         parsedConfiguration.channelReference,
         credentials,
       ),

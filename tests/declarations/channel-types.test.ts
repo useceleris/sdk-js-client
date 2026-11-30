@@ -182,6 +182,7 @@ describe("channel type contracts", () => {
 
     // ENDPOINT-01: baseUrl is optional; the package knows the endpoint.
     expectTypeOf<ClientOptions>().toEqualTypeOf<{
+      readonly appId: string;
       readonly credentialProvider: CredentialProvider;
       readonly baseUrl?: string;
       readonly allowInsecureLoopback?: boolean;

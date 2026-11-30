@@ -53,12 +53,13 @@ export function validateBaseUrl(
 
 export function createCredentialUrl(
   baseUrl: URL,
+  appId: string,
   channelReference: string,
   credentials: Credentials,
 ): string {
   const url = new URL(baseUrl.href);
 
-  url.pathname = `${url.pathname.replace(/\/+$/, "")}/channel/${channelReference}`;
+  url.pathname = `${url.pathname.replace(/\/+$/, "")}/channel/${appId}.${channelReference}`;
   url.searchParams.set("payload", credentials.payload);
   url.searchParams.set("signature", credentials.signature);
 
