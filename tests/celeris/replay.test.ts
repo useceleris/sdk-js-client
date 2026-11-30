@@ -16,7 +16,7 @@ const settle = (ms = 1_500) =>
   new Promise((resolve) => setTimeout(resolve, ms));
 
 // The server keeps at most this many messages per segment for replay.
-const BACKLOG_CAPACITY = 100;
+const BACKLOG_CAPACITY = 256;
 
 // Every channel a test opens, closed after it whether it passed or failed.
 const opened: Channel[] = [];
@@ -133,7 +133,7 @@ describe("celeris replay", () => {
     expect(bodies(history)).toEqual(published);
   });
 
-  it("replays at most the last 100 messages of a segment", async () => {
+  it("replays at most the last 256 messages of a segment", async () => {
     const reference = uniqueChannelReference("replay-capacity");
     const publisher = await open(reference);
     const published = Array.from(
