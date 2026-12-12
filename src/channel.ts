@@ -5,7 +5,6 @@ import {
 } from "./command-queue";
 import { identifierSchema } from "./commands";
 import { openConnection, type ConnectionHandle } from "./connection";
-import type { CredentialProvider } from "./credential-types";
 import { encodeClientCommand } from "./encode";
 import {
   ConfigurationError,
@@ -14,9 +13,23 @@ import {
   ServerError,
 } from "./errors";
 
-import type { PresenceConnection, ServerMessage } from "./messages";
+import type { ServerMessage } from "./messages";
 import { describeParseError } from "./parse-error";
 import { computeReplayLookbackMs, computeRetryDelayMs } from "./reconnect";
+import { DedupWindow, ListenerSet } from "./channel-support";
+import type {
+  ChannelError,
+  ChannelEventHandler,
+  ChannelInternals,
+  ChannelState,
+  MessageListener,
+  MessageMetadata,
+  PresenceEvent,
+  PresencePage,
+  RecoveryEvent,
+  ServerNotice,
+  Subscription,
+} from "./channel-types";
 
 import { Segment, type SegmentDelegates } from "./segment";
 import {
@@ -29,93 +42,19 @@ import {
   RETRY_BUDGET_RESET_MS,
 } from "./constants";
 
-export type ChannelError =
-  ConfigurationError | ConnectionError | ProtocolError | ServerError;
-
-export type MessageMetadata = {
-  readonly tokenReference: string;
-  readonly segmentId: string;
-  readonly messageId: string; // always present: the publisher's or the server's (REV-01)
-  readonly timestamp: bigint;
-};
-
-// Payload first so decoding composes; everything else arrives beside it.
-export type MessageListener = (
-  payload: Uint8Array,
-  metadata: MessageMetadata,
-) => void;
-
-export type ServerNotice = {
-  readonly timestamp: bigint;
-  readonly payload: Uint8Array;
-};
-
-export type PresencePage = {
-  readonly segmentId: string;
-  readonly total: number;
-  readonly perPage: number;
-  readonly currentPage: number;
-  readonly from: number; // from > to possible; raw metadata preserved
-  readonly to: number;
-  readonly connections: readonly PresenceConnection[];
-};
-
-// One connection joining or leaving one segment (PRES-01). Delivered only
-// where subscribePresence() was called, because the server fans these out
-// to presence subscribers alone.
-export type PresenceEvent = {
-  readonly segmentId: string;
-  readonly tokenReference: string;
-  readonly connectionId: string;
-  readonly joined: boolean; // false = left
-  readonly timestamp: bigint;
-};
-
-export type ChannelState =
-  | "idle"
-  | "connecting"
-  | "connected"
-  | "reconnecting"
-  | "failed"
-  | "closing"
-  | "closed";
-
-export type RecoveryEvent = {
-  readonly retryIndex: number;
-  readonly possibleGaps: true;
-  readonly possibleDuplicates: true;
-};
-
-export interface Subscription {
-  cancel(): void;
-}
-
-export interface ChannelEventHandler {
-  onStateChange(listener: (state: ChannelState) => void): () => void;
-  onRecovery(listener: (event: RecoveryEvent) => void): () => void;
-  onNotice(listener: (notice: ServerNotice) => void): () => void;
-  onError(listener: (error: ChannelError) => void): () => void;
-  // Every delivery from any segment, after that segment's listeners (MSG-02).
-  onMessage(listener: MessageListener): () => void;
-}
-
-export type ChannelInternals = {
-  readonly baseUrl: string;
-  readonly appId: string;
-  readonly channelReference: string;
-  readonly allowInsecureLoopback: boolean;
-  readonly connectTimeoutMs: number;
-  readonly reconnectTimeoutMs: number;
-  readonly presenceQueryTimeoutMs: number;
-  readonly publishQueueSize: number;
-  readonly deduplicationWindowSize: number;
-  readonly maximumReconnectAttempts: number;
-  readonly credentialProvider: CredentialProvider;
-  readonly clock: () => number;
-  readonly wallClock: () => number;
-  readonly random: () => number;
-  readonly generateMessageId: () => string;
-};
+export type {
+  ChannelError,
+  ChannelEventHandler,
+  ChannelInternals,
+  ChannelState,
+  MessageListener,
+  MessageMetadata,
+  PresenceEvent,
+  PresencePage,
+  RecoveryEvent,
+  ServerNotice,
+  Subscription,
+} from "./channel-types";
 
 type RecoveryContext =
   | { readonly reason: "initial" }
@@ -124,60 +63,6 @@ type RecoveryContext =
       readonly disconnectedAt: number;
       readonly replayLookbackMs: number;
     };
-
-// Variadic so message listeners can take (payload, metadata) while the
-// other event listeners take a single value.
-class ListenerSet<T extends readonly unknown[]> {
-  private readonly entries: { callback: (...values: T) => void }[] = [];
-
-  constructor(private readonly containFailure: () => void) {}
-
-  add(callback: (...values: T) => void): () => void {
-    const entry = { callback };
-    this.entries.push(entry);
-
-    return () => {
-      const index = this.entries.indexOf(entry);
-      if (index >= 0) this.entries.splice(index, 1);
-    };
-  } // end method add
-
-  dispatch(...values: T): void {
-    for (const entry of this.entries.slice()) {
-      if (!this.entries.includes(entry)) continue;
-
-      try {
-        entry.callback(...values);
-      } catch {
-        this.containFailure();
-      }
-    }
-  } // end method dispatch
-} // end class ListenerSet
-
-class DedupWindow {
-  private readonly identifiers = new Set<string>();
-
-  constructor(private readonly windowSize: number) {}
-
-  // Returns false for an identifier already in the window. A new one is
-  // recorded, evicting the oldest once the window is full.
-  recordIfNew(identifier: string): boolean {
-    if (this.identifiers.has(identifier)) return false;
-
-    this.identifiers.add(identifier);
-    if (this.identifiers.size > this.windowSize) {
-      const oldest = this.identifiers.values().next().value;
-      if (oldest !== undefined) this.identifiers.delete(oldest);
-    }
-
-    return true;
-  } // end method recordIfNew
-
-  clear(): void {
-    this.identifiers.clear();
-  } // end method clear
-} // end class DedupWindow
 
 export class Channel {
   private currentState: ChannelState = "idle";
