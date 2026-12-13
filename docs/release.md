@@ -89,8 +89,8 @@ The manual workflow dispatch from `main` starts the release workflow. It:
 4. Uses GitHub OIDC to run `npm stage publish --access public` for the exact
    package version.
 
-The stage is not a public npm release. The workflow intentionally creates no
-git tag or GitHub Release until a maintainer approves the staged package.
+The stage is not a public npm release. The workflow creates no
+git tag or GitHub Release. It stops if the tag of the version exists.
 
 ## Reviewing and approving a stage
 
@@ -103,8 +103,11 @@ npm stage view <stage-id>
 npm stage approve <stage-id> --otp=<one-time-password>
 ```
 
-Approving makes the staged version public. Create the matching git tag and
-GitHub Release only after approval, and point them at the release commit.
+Approving makes the staged version public. Then run the **Tag** workflow on
+`main`. In the commit field, type the commit that the release run used, or leave it
+empty when that commit is still the tip of `main`. The workflow checks that the
+commit is on `main` and that npm has its version public. Then it makes the tag
+`vX.Y.Z` on that commit and the GitHub Release.
 
 ## Failed releases
 

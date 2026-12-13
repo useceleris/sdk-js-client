@@ -37,6 +37,20 @@ jobs:
         with:
           deno-version: latest
 
+      # The Tag workflow tags the version after the stage is approved.
+      - name: Reject a version that has a tag
+        shell: bash
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          status=0
+          git ls-remote --exit-code --tags origin "refs/tags/v$version" > /dev/null || status=$?
+          if [[ "$status" -eq 0 ]]; then
+            echo "Tag v$version exists; set a new version."
+            exit 1
+          elif [[ "$status" -ne 2 ]]; then
+            exit "$status"
+          fi
+
       - run: npm ci
       - run: npx playwright install --with-deps chromium firefox webkit
 
