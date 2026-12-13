@@ -14,8 +14,8 @@ concurrency:
 
 jobs:
   release:
-    # A maintainer starts this workflow manually, from the release branch only.
-    if: github.ref == 'refs/heads/release'
+    # A maintainer starts this workflow manually, from main only.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:

@@ -1,19 +1,15 @@
 # Releasing @useceleris/client
 
 This package uses **manual semantic versioning**. A release version is chosen,
-reviewed and committed before it reaches the protected `release` branch. The
-release workflow is then started manually from that branch to validate the
-exact commit and upload a reviewable npm stage. A maintainer approves the stage
-separately before npm makes the package public.
+reviewed and committed to `main`. The release workflow is then started manually
+from `main` to validate the exact commit and upload a reviewable npm stage. A
+maintainer approves the stage separately before npm makes the package public.
 
 ## Required setup
 
-The `release` branch is protected and accepts changes through reviewed pull
-requests. It must contain [the release workflow](../.github/workflows/release.yml).
-Merging into this branch never publishes automatically. A maintainer explicitly
-starts the workflow from `release` in the GitHub Actions interface. The workflow
-file must also be present on the default branch for GitHub to offer the **Run
-workflow** button.
+`main` contains [the release workflow](../.github/workflows/release.yml).
+Merging into `main` never publishes automatically. A maintainer explicitly
+starts the workflow from `main` in the GitHub Actions interface.
 
 Before the first run, configure npm trusted publishing for
 `@useceleris/client` in npmjs.com under **Package settings → Trusted Publisher**:
@@ -47,7 +43,7 @@ Never reuse a version. npm packages and git tags are immutable release records.
 
 ## Preparing a release
 
-Create a release-preparation branch from `release`. For a chosen version, use
+Create a release-preparation branch from `main`. For a chosen version, use
 npm to update the manifest and lockfile without creating a local git tag:
 
 ```sh
@@ -74,16 +70,16 @@ package-lock.json            1.1.2
 src/constants.ts             1.1.2
 ```
 
-Open a pull request into `release`. The normal CI workflow validates the build,
+Open a pull request into `main`. The normal CI workflow validates the build,
 typechecks, linting, formatting and tests. Review the selected semantic-version
 bump and the version changes along with the product change. Merge only after CI
-passes. Then open **Actions**, select **Release**, choose the `release` branch
+passes. Then open **Actions**, select **Release**, choose the `main` branch
 and select **Run workflow**. The workflow rejects dispatches from any other
 branch. Do not run the workflow until npm trusted publishing is configured.
 
 ## What the release workflow does
 
-The manual workflow dispatch from `release` starts the release workflow. It:
+The manual workflow dispatch from `main` starts the release workflow. It:
 
 1. Installs the committed dependency lockfile with `npm ci`.
 2. Installs Bun, Deno and the Playwright browser engines required by the test
@@ -112,7 +108,7 @@ GitHub Release only after approval, and point them at the release commit.
 
 ## Failed releases
 
-If validation fails before staging, fix the release branch through another
+If validation fails before staging, fix `main` through another
 pull request and let the workflow run again. Do not change the version merely
 to retry a failed build.
 
