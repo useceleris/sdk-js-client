@@ -36,6 +36,7 @@ async function credentialProvider(
 }
 
 const client = createClient({
+  appId: "app_0123456789abcdef0123456789abcdef",
   baseUrl: "wss://example.test",
   credentialProvider,
 });

@@ -24,3 +24,9 @@ The protocol contract, the recorded decisions this package's API traces to, and 
 
 - Reject ill-formed UTF-16 identifiers before encoding; preserve valid Unicode without normalization.
 - Keep the transport direct: `ConnectionHandler` owns native WebSocket setup, events and decoding; `ConnectionHandle` owns send and close. Do not add a transport adapter, factory, diagnostic framework or redundant open callback.
+
+## Agent models
+
+- Claude Fable 5.2 is responsible for a feature: it plans, makes the decisions, reviews the work of the other agents and judges the result.
+- Claude Opus 5.5 and Claude Sonnet 5.5 do the exploration and the implementation that Fable 5.2 gives them.
+- If Fable 5.2 is not available, Claude Opus 5.5 takes its role.

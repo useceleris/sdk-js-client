@@ -14,6 +14,7 @@ A `Channel` is **one WebSocket client** — creating another `Channel`, even for
 import { createClient, type CredentialRequest } from "@useceleris/client";
 
 const client = createClient({
+  appId: "app_0123456789abcdef0123456789abcdef", // public; safe in a browser bundle
   // The endpoint is built in; set baseUrl only for a local or self-hosted
   // stack (ws:// also needs allowInsecureLoopback).
   credentialProvider: async (request: CredentialRequest) => {

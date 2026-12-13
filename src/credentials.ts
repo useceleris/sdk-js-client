@@ -2,7 +2,10 @@ import { z } from "zod";
 import type { Credentials } from "./credential-types";
 import { ConfigurationError } from "./errors";
 import { describeParseError } from "./parse-error";
-import { REPLAY_LOOKBACK_CAP_MS } from "./constants";
+import {
+  MAXIMUM_CHANNEL_REFERENCE_LENGTH,
+  REPLAY_LOOKBACK_CAP_MS,
+} from "./constants";
 
 const credentialValueSchema = z
   .string()
@@ -42,10 +45,21 @@ const recoverySchema = z.discriminatedUnion("reason", [
   }),
 ]);
 
+export const appIdSchema = z
+  .string()
+  .min(1, "Must not be empty")
+  .refine(
+    (value) => !/[^a-zA-Z0-9_]/.test(value),
+    "Must contain only ASCII letters, digits or underscores (_)",
+  );
+
 export const channelReferenceSchema = z
   .string()
   .min(1, "Must not be empty")
-  .max(255, "Must be at most 255 characters")
+  .max(
+    MAXIMUM_CHANNEL_REFERENCE_LENGTH,
+    `Must be at most ${MAXIMUM_CHANNEL_REFERENCE_LENGTH} characters`,
+  )
   .refine(
     (value) => !/[^a-zA-Z0-9_-]/.test(value),
     "Must contain only ASCII letters, digits, hyphens (-) or underscores (_)",
@@ -53,6 +67,7 @@ export const channelReferenceSchema = z
 
 export const connectionConfigurationSchema = z.object({
   baseUrl: z.string().min(1, "Must not be empty"),
+  appId: appIdSchema,
   channelReference: channelReferenceSchema,
   allowInsecureLoopback: z.boolean().default(false),
   recovery: recoverySchema.default({ reason: "initial" }),

@@ -7,14 +7,16 @@
 import { createClient, readText } from "@useceleris/client";
 
 declare global {
-  // Provided by the hosting page: base URL + credential endpoint.
+  // Provided by the hosting page: base URL, app id and credential endpoint.
   var celerisWsUrl: string;
+  var celerisAppId: string;
   var celerisCredentialEndpoint: string;
   var exampleResult: { ok: boolean; delivered: number } | undefined;
 }
 
 const client = createClient({
   baseUrl: globalThis.celerisWsUrl,
+  appId: globalThis.celerisAppId,
   allowInsecureLoopback: true, // local qualification stack; production uses wss://
   credentialProvider: async (request) => {
     const response = await fetch(globalThis.celerisCredentialEndpoint, {

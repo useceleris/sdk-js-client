@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createClient, type CredentialRequest } from "../../src/index";
 import { signCredentials, signRawPayload } from "./helpers/credentials";
 import {
+  appId,
   clientId,
   connectedChannel,
   nextNotice,
@@ -40,6 +41,7 @@ describe("celeris authentication", () => {
   it("rejects an invalid signature as Transport, never an authorization label", async () => {
     const channel = createClient({
       baseUrl: websocketUrl(),
+      appId: appId(),
       allowInsecureLoopback: true,
       credentialProvider: async () => ({
         ...signCredentials(clientId(), "wrong-secret"),
@@ -55,6 +57,7 @@ describe("celeris authentication", () => {
   it("rejects an unknown client id", async () => {
     const channel = createClient({
       baseUrl: websocketUrl(),
+      appId: appId(),
       allowInsecureLoopback: true,
       credentialProvider: async () =>
         signCredentials("no-such-client", signingSecret()),
@@ -63,6 +66,21 @@ describe("celeris authentication", () => {
     await expect(channel.connect()).rejects.toMatchObject({
       code: "Transport",
     });
+  });
+
+  it("rejects an app id that is not the app of the API key", async () => {
+    const channel = createClient({
+      baseUrl: websocketUrl(),
+      appId: "app_00000000000000000000000000000000",
+      allowInsecureLoopback: true,
+      credentialProvider: async () =>
+        signCredentials(clientId(), signingSecret()),
+    }).channel(uniqueChannelReference("badapp"));
+
+    await expect(channel.connect()).rejects.toMatchObject({
+      code: "Transport",
+    });
+    expect(channel.state).toBe("failed");
   });
 
   it("rejects timestamps older than 60 seconds or in the future; accepts one inside the window", async () => {
@@ -128,6 +146,7 @@ describe("celeris authentication", () => {
   ])("refuses %s as Transport", async (_label, payloadText) => {
     const channel = createClient({
       baseUrl: websocketUrl(),
+      appId: appId(),
       allowInsecureLoopback: true,
       credentialProvider: async () =>
         signRawPayload(clientId(), signingSecret(), payloadText()),
@@ -160,6 +179,7 @@ describe("celeris authentication", () => {
     const requests: CredentialRequest[] = [];
     const client = createClient({
       baseUrl: websocketUrl(),
+      appId: appId(),
       allowInsecureLoopback: true,
       credentialProvider: async (request) => {
         requests.push(request);

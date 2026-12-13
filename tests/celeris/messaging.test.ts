@@ -3,6 +3,7 @@ import { ServerError, createClient } from "../../src/index";
 import { signCredentials } from "./helpers/credentials";
 import {
   GENERATED_MESSAGE_ID,
+  appId,
   clientId,
   connectedChannel,
   nextError,
@@ -326,6 +327,7 @@ describe("celeris messaging", () => {
     // the server instead of being refused with Backpressure in the client.
     const publisher = createClient({
       baseUrl: websocketUrl(),
+      appId: appId(),
       allowInsecureLoopback: true,
       publishQueueSize: 10_000,
       credentialProvider: async () =>

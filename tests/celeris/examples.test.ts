@@ -7,7 +7,12 @@ import { compileFixture, usePackageFixture } from "../helpers/package-fixture";
 import { readBrowserTargets } from "../helpers/browsers";
 import { readRuntimeMatrix } from "../helpers/runtimes";
 import { signCredentials } from "./helpers/credentials";
-import { clientId, signingSecret, websocketUrl } from "./helpers/environment";
+import {
+  appId,
+  clientId,
+  signingSecret,
+  websocketUrl,
+} from "./helpers/environment";
 
 const getFixture = usePackageFixture();
 const runtimes = readRuntimeMatrix();
@@ -100,13 +105,14 @@ describe("celeris examples", () => {
         try {
           const page = await browser.newPage();
           await page.evaluate(
-            ([wsUrl, endpoint]) => {
+            ([wsUrl, publicAppId, endpoint]) => {
               Object.assign(globalThis, {
                 celerisWsUrl: wsUrl,
+                celerisAppId: publicAppId,
                 celerisCredentialEndpoint: endpoint,
               });
             },
-            [websocketUrl(), url],
+            [websocketUrl(), appId(), url],
           );
 
           await page.addScriptTag({

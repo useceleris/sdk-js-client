@@ -48,7 +48,7 @@ export function signCredentials(
     JSON.stringify(wirePayload),
     "utf8",
   ).toString("base64");
-  const digestHex = createHmac("sha512", signingSecret)
+  const digestHex = createHmac("sha256", signingSecret)
     .update(encodedPayload, "ascii")
     .digest("hex");
   const signature = Buffer.from(`${clientId}:${digestHex}`, "utf8").toString(
@@ -66,7 +66,7 @@ export function signRawPayload(
   payloadText: string,
 ): Credentials {
   const encodedPayload = Buffer.from(payloadText, "utf8").toString("base64");
-  const digestHex = createHmac("sha512", signingSecret)
+  const digestHex = createHmac("sha256", signingSecret)
     .update(encodedPayload, "ascii")
     .digest("hex");
   const signature = Buffer.from(`${clientId}:${digestHex}`, "utf8").toString(
