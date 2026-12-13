@@ -14,6 +14,7 @@ import {
   type DroppingProxy,
 } from "./helpers/dropping-proxy";
 import {
+  appId,
   clientId,
   connectedChannel,
   nextMessage,
@@ -47,6 +48,7 @@ async function proxiedChannel(
   const requests: CredentialRequest[] = [];
   const channel = createClient({
     baseUrl: activeProxy.url,
+    appId: appId(),
     allowInsecureLoopback: true,
     credentialProvider: async (request) => {
       requests.push(request);
@@ -103,6 +105,7 @@ describe("celeris lifecycle", () => {
   it("times out at a 1 ms connect timeout against the real server", async () => {
     const channel = createClient({
       baseUrl: websocketUrl(),
+      appId: appId(),
       allowInsecureLoopback: true,
       connectTimeoutMs: 1,
       credentialProvider: async () =>

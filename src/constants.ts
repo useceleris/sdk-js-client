@@ -65,7 +65,7 @@ export const MESSAGE_ID_RANDOM_BYTES = 16;
 // version is this package's; a test keeps it equal to package.json.
 export const SDK_LANGUAGE = "js";
 
-export const SDK_VERSION = "1.1.2";
+export const SDK_VERSION = "2.0.0";
 
 // Decoder bounds. These limit parsing work and recursion, not message size;
 // no legitimate server message approaches them.
@@ -135,6 +135,8 @@ export const REPLAY_OVERLAP_MS = 5_000;
 
 // The server's largest replay lookback: an unsigned 32-bit millisecond count.
 export const REPLAY_LOOKBACK_CAP_MS = 4_294_967_295;
+
+export const MAXIMUM_CHANNEL_REFERENCE_LENGTH = 128;
 
 export const CLOSE_BUDGET_MS = 5_000;
 

@@ -23,6 +23,7 @@ A browser module. `/api/realtime-credentials` is your own endpoint, which signs 
 import { createClient, readText, textPayload } from "@useceleris/client";
 
 const client = createClient({
+  appId: "app_0123456789abcdef0123456789abcdef", // your app id
   credentialProvider: async (request) => {
     const response = await fetch("/api/realtime-credentials", {
       method: "POST",
@@ -71,21 +72,22 @@ Your endpoint treats every field as untrusted: it authorizes the channel and dec
 
 `createClient(options)` validates its options eagerly and throws a `ConfigurationError` naming the field and rule that failed. Every timeout, size and count is a positive integer. Each timeout is at most 900000 ms (15 minutes), and `maximumReconnectAttempts` is at most 100.
 
-| Option                     | Default                         | Meaning                                                                           |
-| -------------------------- | ------------------------------- | --------------------------------------------------------------------------------- |
-| `credentialProvider`       | required                        | Returns `{ payload, signature }` for every connection attempt                     |
-| `baseUrl`                  | `wss://realtime.useceleris.com` | The realtime socket endpoint; override only for a local or self-hosted stack      |
-| `allowInsecureLoopback`    | `false`                         | Accepts `ws://` for loopback hosts                                                |
-| `connectTimeoutMs`         | `15000`                         | Deadline for a first connection attempt, covering credentials and handshake       |
-| `reconnectTimeoutMs`       | `connectTimeoutMs`              | Deadline for each reconnect attempt, covering credentials and handshake           |
-| `presenceQueryTimeoutMs`   | `10000`                         | Deadline for `presenceList()`                                                     |
-| `publishQueueSize`         | `64`                            | Publishes that may wait for writer room; further ones reject with `Backpressure`  |
-| `deduplicationWindowSize`  | `1024`                          | Message ids remembered per channel to drop duplicates, such as overlapping replay |
-| `maximumReconnectAttempts` | `10`                            | Failed reconnect attempts, from 1 to 100, before the channel enters `failed`      |
+| Option                     | Default                         | Meaning                                                                                                |
+| -------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `appId`                    | required                        | The app id: ASCII letters, digits or `_`. It is public and is the same for all the API keys of the app |
+| `credentialProvider`       | required                        | Returns `{ payload, signature }` for every connection attempt                                          |
+| `baseUrl`                  | `wss://realtime.useceleris.com` | The realtime socket endpoint; override only for a local or self-hosted stack                           |
+| `allowInsecureLoopback`    | `false`                         | Accepts `ws://` for loopback hosts                                                                     |
+| `connectTimeoutMs`         | `15000`                         | Deadline for a first connection attempt, covering credentials and handshake                            |
+| `reconnectTimeoutMs`       | `connectTimeoutMs`              | Deadline for each reconnect attempt, covering credentials and handshake                                |
+| `presenceQueryTimeoutMs`   | `10000`                         | Deadline for `presenceList()`                                                                          |
+| `publishQueueSize`         | `64`                            | Publishes that may wait for writer room; further ones reject with `Backpressure`                       |
+| `deduplicationWindowSize`  | `1024`                          | Message ids remembered per channel to drop duplicates, such as overlapping replay                      |
+| `maximumReconnectAttempts` | `10`                            | Failed reconnect attempts, from 1 to 100, before the channel enters `failed`                           |
 
 ## Channels and connection
 
-`client.channel(reference)` returns a new, unconnected handle; a reference is 1–255 ASCII letters, digits, `-` or `_`. Creating clients, channels and segments does no network work.
+`client.channel(reference)` returns a new, unconnected handle; a reference is 1–128 ASCII letters, digits, `-` or `_`. Creating clients, channels and segments does no network work.
 
 | State          | Meaning                                                               |
 | -------------- | --------------------------------------------------------------------- |
@@ -339,7 +341,8 @@ The recovery event follows the `connected` state change; it does not mean replay
 | Replay lookback   | Outage plus 5 s, at most 4,294,967,295 ms                                                                                                                                                  |
 | Dedup window      | `deduplicationWindowSize` message ids per channel, 1024 by default                                                                                                                         |
 | Close             | 5 s graceful budget                                                                                                                                                                        |
-| Channel reference | 1–255 ASCII letters, digits, `-` or `_`                                                                                                                                                    |
+| App id            | ASCII letters, digits or `_`                                                                                                                                                               |
+| Channel reference | 1–128 ASCII letters, digits, `-` or `_`                                                                                                                                                    |
 
 Received messages are never size-checked: the platform has already buffered them by the time they arrive. A publish over your plan's cap still counts toward your usage.
 
@@ -365,12 +368,13 @@ The production endpoint, `wss://realtime.useceleris.com`, is built in. Set `base
 ```ts
 const client = createClient({
   baseUrl: "ws://localhost:8080", // your local Celeris stack
+  appId: "app_0123456789abcdef0123456789abcdef",
   allowInsecureLoopback: true, // never in production
   credentialProvider: fetchCredentials,
 });
 ```
 
-`baseUrl` must use `wss://`; `ws://` is accepted only for `localhost`, `127.x.x.x` or `[::1]` with `allowInsecureLoopback: true`. It must not contain a username, password, query string or fragment. The client connects to `<baseUrl>/channel/<reference>`.
+`baseUrl` must use `wss://`; `ws://` is accepted only for `localhost`, `127.x.x.x` or `[::1]` with `allowInsecureLoopback: true`. It must not contain a username, password, query string or fragment. The client connects to `<baseUrl>/channel/<appId>.<reference>`.
 
 ## Further documentation
 

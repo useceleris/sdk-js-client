@@ -2,7 +2,7 @@ import { z } from "zod";
 import { Channel } from "./channel";
 import { validateBaseUrl } from "./connection-url";
 import type { CredentialProvider } from "./credential-types";
-import { channelReferenceSchema } from "./credentials";
+import { appIdSchema, channelReferenceSchema } from "./credentials";
 import { ConfigurationError } from "./errors";
 import { generateMessageId } from "./message-id";
 import { describeParseError } from "./parse-error";
@@ -19,6 +19,7 @@ import {
 } from "./constants";
 
 const clientOptionsSchema = z.object({
+  appId: appIdSchema,
   baseUrl: z.string().min(1).default(DEFAULT_BASE_URL),
   allowInsecureLoopback: z.boolean().default(false),
   connectTimeoutMs: z
@@ -44,6 +45,7 @@ const clientOptionsSchema = z.object({
 });
 
 export type ClientOptions = {
+  readonly appId: string;
   readonly credentialProvider: CredentialProvider;
   readonly baseUrl?: string;
   readonly allowInsecureLoopback?: boolean;
@@ -58,6 +60,7 @@ export type ClientOptions = {
 };
 
 export class Client {
+  private readonly appId: string;
   private readonly baseUrl: string;
   private readonly allowInsecureLoopback: boolean;
   private readonly connectTimeoutMs: number;
@@ -85,6 +88,7 @@ export class Client {
 
     validateBaseUrl(parsed.data.baseUrl, parsed.data.allowInsecureLoopback);
 
+    this.appId = parsed.data.appId;
     this.baseUrl = parsed.data.baseUrl;
     this.allowInsecureLoopback = parsed.data.allowInsecureLoopback;
     this.connectTimeoutMs = parsed.data.connectTimeoutMs;
@@ -108,6 +112,7 @@ export class Client {
 
     return new Channel({
       baseUrl: this.baseUrl,
+      appId: this.appId,
       channelReference: parsed.data,
       allowInsecureLoopback: this.allowInsecureLoopback,
       connectTimeoutMs: this.connectTimeoutMs,

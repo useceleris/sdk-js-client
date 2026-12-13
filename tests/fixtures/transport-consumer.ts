@@ -16,6 +16,7 @@ async function exerciseTransport(): Promise<unknown> {
     const transport = await openConnection(
       {
         baseUrl: configuration.baseUrl,
+        appId: "app_1",
         channelReference: "room-1",
         allowInsecureLoopback: true,
       },

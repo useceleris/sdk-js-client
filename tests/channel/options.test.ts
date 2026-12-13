@@ -6,6 +6,7 @@ import {
   createClientChannel,
   flushMicrotasks,
   messageFrame,
+  testAppId,
   testCredentials,
 } from "../helpers/channel";
 import {
@@ -50,7 +51,7 @@ const WRITER_FULL_BYTES = 2 * 1024 * 1024;
 // The error createClient throws for these options, or undefined.
 function refusal(options: Record<string, unknown>): unknown {
   try {
-    createClient({ credentialProvider, ...options });
+    createClient({ appId: testAppId, credentialProvider, ...options });
   } catch (error) {
     return error;
   }
@@ -164,6 +165,44 @@ describe("client option validation", () => {
     expect(() => createClient(undefined as never)).toThrow(message);
   });
 
+  it("refuses an empty or missing appId", () => {
+    expectRefused(
+      { appId: "" },
+      "Invalid client options. appId: Must not be empty.",
+    );
+
+    expectRefused(
+      { appId: undefined },
+      "Invalid client options. appId: Invalid input: expected string, received undefined.",
+    );
+    expect(sockets).toHaveLength(0);
+  });
+
+  it.each(["app.1", "app-1", "app/1", "app 1", "appé1"])(
+    "refuses the appId %j without repeating it",
+    (appId) => {
+      expectRefused(
+        { appId },
+        "Invalid client options. appId: Must contain only ASCII letters, digits or underscores (_).",
+      );
+    },
+  );
+
+  it.each([
+    ["wss://example.test", "wss://example.test"],
+    ["wss://example.test/realtime/v1/", "wss://example.test/realtime/v1"],
+  ])(
+    "connects to the app id and the channel as one segment under %s",
+    async (baseUrl, prefix) => {
+      const { channel } = createClientChannel({ baseUrl });
+      await connectOpen(channel);
+
+      expect(sockets.at(-1)!.url).toBe(
+        `${prefix}/channel/${testAppId}.room-1?payload=payload-1&signature=signature-1`,
+      );
+    },
+  );
+
   it("refuses a baseUrl that is not a non-empty string", () => {
     expectRefused(
       { baseUrl: 1 },
@@ -215,7 +254,7 @@ describe("client option validation", () => {
     });
     await connectOpen(channel);
     expect(sockets.at(-1)!.url).toMatch(
-      /^ws:\/\/localhost:8080\/channel\/room-1\?/,
+      /^ws:\/\/localhost:8080\/channel\/app_0123456789abcdef0123456789abcdef\.room-1\?/,
     );
   });
 });
